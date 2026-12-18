@@ -1,16 +1,14 @@
 // JSON cleanup: keep the first record per id, sort by ascending id.
 // One pass to dedupe plus one sort: O(n log n) time, O(n) space.
-import { readFileSync } from "node:fs";
+// Plain JavaScript in a .ts entrypoint, so it runs on Node 22 with or
+// without type stripping.
+const { readFileSync } = require("node:fs");
 
-type RecordWithId = {
-  id: number;
-  [key: string]: unknown;
-};
-
-const records = JSON.parse(readFileSync(0, "utf8")) as RecordWithId[];
+const input = readFileSync(0, "utf8").trim();
+const records = input === "" ? [] : JSON.parse(input);
 
 // A Map keeps the first record seen for each id and drops later duplicates.
-const firstById = new Map<number, RecordWithId>();
+const firstById = new Map();
 for (const record of records) {
   if (!firstById.has(record.id)) {
     firstById.set(record.id, record);
